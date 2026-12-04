@@ -28,7 +28,7 @@ Skip the file editing. Open Claude Code and say (out loud, via Whisper Flow or j
 
 The agent will capture this into `MEMORY.md`. You won't open that file — just talk.
 
-**Acceptance criteria:**
+**Done when:**
 - [ ] Spoke or wrote 3-5 sentences about yourself
 - [ ] Agent confirmed "saved"
 - [ ] Asked agent: "what do you remember about me?" — got back a summary
@@ -45,7 +45,7 @@ Say to the agent:
 
 The agent will walk you through the stops of the Memory Kit on YOUR actual files. Takes 10-15 minutes.
 
-**Acceptance criteria:**
+**Done when:**
 - [ ] Agent showed all stops
 - [ ] You understood: "what is MEMORY.md / what is rules / what is skills / what is handoffs"
 - [ ] At least one "aha" moment about how the system works
@@ -65,7 +65,7 @@ Examples:
 
 After the agent responds, you can say: "fact-check" — the agent will verify claims against sources where possible.
 
-**Acceptance criteria:**
+**Done when:**
 - [ ] Spoke or typed a real task
 - [ ] Got a useful result
 - [ ] Tried the `fact-check` follow-up
@@ -82,7 +82,7 @@ When done with work for today, say:
 
 The agent will audit this session for patterns, propose 1-3 things to add to your knowledge base or rules, refresh the current-state header, and leave a handoff note for next time. Confirm verbally ("yes" / "not now").
 
-**Acceptance criteria:**
+**Done when:**
 - [ ] Ran `/memory-kit:close-session`
 - [ ] Got 1+ proposals
 - [ ] Confirmed or rejected each verbally
@@ -99,7 +99,7 @@ Tomorrow morning: open a new Claude Code tab and say:
 
 The agent will read the newest handoff, MEMORY, and the knowledge index — and pick up exactly where you left off.
 
-**Acceptance criteria:**
+**Done when:**
 - [ ] Opened fresh session next day
 - [ ] Agent recalled what you did yesterday
 - [ ] Continued working without re-explaining

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""How the two policy guards fail (AC-3, v7.3) — run: python3 plugins/memory-kit/hooks/tests/test_guard_failure.py
+"""How the policy guard fails (AC-3, v7.3) — run: python3 plugins/memory-kit/hooks/tests/test_guard_failure.py
 
 Claude Code (v2.1.295+) blocks the tool call when a hook with `"onFailure": "block"` cannot start, exits with a
-code other than 0/2, times out or prints invalid output. Both guards (`guard-secrets.py`, `guard-git.py`) carry it.
+code other than 0/2, times out or prints invalid output. The guard (`guard-secrets.py`) carries it.
 To keep a bug in a guard from blocking EVERY call, each guard turns its own internal exception into an explicit
 `permissionDecision: "ask"` naming the guard and the error (exit 0), and the wiring first proves `python3` RUNS
 (7.3 r2: `python3 -c '…' || exit 0`, not `command -v` — the macOS stub exists and exits 1), so a machine without a
@@ -30,7 +30,6 @@ GUARDS = {
     # script: (matcher, a payload the guard must parse past its fast path, guard label in the reason)
     "guard-secrets.py": ("Read|Edit|Write|Bash", {"tool_name": "Bash", "tool_input": {"command": "cat x.env.local"}},
                          "secrets guard"),
-    "guard-git.py": ("Bash", {"tool_name": "Bash", "tool_input": {"command": "git push origin x"}}, "git guard"),
 }
 
 
@@ -50,7 +49,7 @@ def wired_hook(matcher, script):
 # `onFailure: block` a guard failing that way would block every Bash/Read/Edit/Write call.
 RUNS_CHECK = "python3 -c 'import sys; sys.exit(sys.version_info < (3,9))' >/dev/null 2>&1 || exit 0; "
 OLD_CHECK = "command -v python3 >/dev/null 2>&1 || exit 0; "
-ALL_GUARDS = (("Read|Edit|Write|Bash", "guard-secrets.py"), ("Bash", "guard-git.py"), ("Bash", "guard-zsh-split.py"))
+ALL_GUARDS = (("Read|Edit|Write|Bash", "guard-secrets.py"),)
 REPO_ROOT = os.path.dirname(os.path.dirname(PLUGIN_ROOT))
 CHECK_REPO = os.path.join(REPO_ROOT, "tools", "check-repo.py")
 
@@ -90,11 +89,10 @@ class GuardFailureTest(unittest.TestCase):
         self.assertIn(label, out["permissionDecisionReason"])
         self.assertIn(needle, out["permissionDecisionReason"])
 
-    def test_both_guards_block_on_failure_and_protect_tests_does_not(self):
+    def test_the_guard_blocks_on_failure(self):
         for script, (matcher, _, _) in GUARDS.items():
             with self.subTest(script=script):
                 self.assertEqual(wired_hook(matcher, script).get("onFailure"), "block")
-        self.assertNotIn("onFailure", wired_hook("Edit|Write", "protect-tests.py"))
 
     def test_internal_exception_asks_never_passes_silently(self):
         env = self.broken_plugin(
@@ -115,7 +113,6 @@ class GuardFailureTest(unittest.TestCase):
         """A command nested deeper than the parser follows is one the shell WOULD run: not a fail-open case."""
         cases = {
             "guard-secrets.py": "cat .env",
-            "guard-git.py": "git reset --hard",
         }
         for script, inner in cases.items():
             cmd = inner
@@ -126,7 +123,7 @@ class GuardFailureTest(unittest.TestCase):
                 self.assert_ask(self.run_hook(script, payload, self.env), GUARDS[script][2], "nesting")
 
     def test_unterminated_quote_still_fails_open(self):
-        for script, cmd in (("guard-secrets.py", "cat .env 'x"), ("guard-git.py", "git reset --hard 'x")):
+        for script, cmd in (("guard-secrets.py", "cat .env 'x"),):
             with self.subTest(script=script):
                 r = self.run_hook(script, {"tool_name": "Bash", "tool_input": {"command": cmd}}, self.env)
                 self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
@@ -143,7 +140,7 @@ class GuardFailureTest(unittest.TestCase):
             shutil.rmtree(empty, ignore_errors=True)
 
     def test_every_guard_checks_that_python3_runs(self):
-        """R2-1: the wiring itself — all three guards start with the runs-check, none with `command -v`."""
+        """R2-1: the wiring itself — the guard starts with the runs-check, none with `command -v`."""
         for matcher, script in ALL_GUARDS:
             with self.subTest(script=script):
                 cmd = wired_hook(matcher, script)["command"]
@@ -162,7 +159,6 @@ class GuardFailureTest(unittest.TestCase):
             os.chmod(stub, 0o755)
             env = dict(self.env, PATH=stub_dir)
             payloads = {script: payload for script, (_, payload, _) in GUARDS.items()}
-            payloads["guard-zsh-split.py"] = {"tool_name": "Bash", "tool_input": {"command": 'a="x y"; set -- $a'}}
             for matcher, script in ALL_GUARDS:
                 with self.subTest(script=script):
                     cmd = wired_hook(matcher, script)["command"]

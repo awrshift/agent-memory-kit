@@ -41,6 +41,10 @@ os.symlink(sys.executable, os.path.join(PY_SHIM, "python3"))
 BASE_ENV = dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN_ROOT, PATH=PY_SHIM + os.pathsep + os.environ["PATH"])
 for _var in ("CMK_SECRETS_GUARD", "CMK_GIT_GUARD", "CMK_ALLOW_TEST_EDITS"):
     BASE_ENV.pop(_var, None)
+# Since 8.6 env files are guarded only in mode `all`; the env cases below run in that mode. The default mode
+# (keys only) has its own test, DefaultModeGuardsKeysOnly.
+DEFAULT_ENV = dict(BASE_ENV)
+BASE_ENV["CMK_SECRETS_GUARD"] = "all"
 
 # The spec's list first, then the neighbours of each mechanism.
 BLOCKED = [
@@ -328,6 +332,35 @@ class SecretsGuardTest(unittest.TestCase):
                 self.assertEqual(r.returncode, 0)
 
 
+class DefaultModeGuardsKeysOnly(unittest.TestCase):
+    """8.6: with CMK_SECRETS_GUARD unset, env files pass and key files are still blocked, through the real wiring."""
+
+    def run_hook(self, tool, tool_input):
+        payload = json.dumps({"tool_name": tool, "tool_input": tool_input, "cwd": tempfile.gettempdir()})
+        r = subprocess.run(WIRING, shell=True, input=payload, capture_output=True, text=True, env=DEFAULT_ENV)
+        return r.returncode, r.stderr
+
+    def test_env_files_pass(self):
+        for cmd in ("cat .env", "grep x .env.local", "cat .env.production", "python3 -c \"open('.env')\"",
+                    "chmod 600 .env.local", "echo 'K=v' > .env"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.run_hook("Bash", {"command": cmd}), (0, ""))
+        for tool in ("Read", "Edit", "Write"):
+            for path in (".env", "/repo/app/.env.local"):
+                with self.subTest(tool=tool, path=path):
+                    self.assertEqual(self.run_hook(tool, {"file_path": path}), (0, ""))
+
+    def test_key_files_blocked(self):
+        for cmd in ("cat ~/.ssh/id_rsa", "cat id_rsa_apircot", "head server.pem", "cat cert.p12"):
+            with self.subTest(cmd=cmd):
+                rc, err = self.run_hook("Bash", {"command": cmd})
+                self.assertEqual(rc, 2, err)
+                self.assertIn("Memory Kit secrets guard:", err)
+        for tool in ("Read", "Edit", "Write"):
+            with self.subTest(tool=tool):
+                self.assertEqual(self.run_hook(tool, {"file_path": "/repo/k.pem"})[0], 2)
+
+
 class LiteralAppendIsLazy(unittest.TestCase):
     """R2-9 (v7.3 r2), in-process: the literal-append exemption is evaluated only when a call has a secret
     redirection target. What this proves: when `literal_append` runs. Verdicts are the hook-level tests above."""
@@ -341,6 +374,9 @@ class LiteralAppendIsLazy(unittest.TestCase):
                                                                                      "guard-secrets.py"))
         guard = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(guard)
+        mode = mock.patch.dict(os.environ, {"CMK_SECRETS_GUARD": "all"})  # env files are secret only in mode all
+        mode.start()
+        self.addCleanup(mode.stop)
         for cmd, called, verdict in (
             ("cat .env.example && grep -rn x src", False, False),
             ("cat .env", False, True),

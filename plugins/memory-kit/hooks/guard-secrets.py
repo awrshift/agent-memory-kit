@@ -6,9 +6,13 @@ on harmless shell commands in some repos (`cd code/backend && ls` in a repo with
 reproduced headless 2026-09-26: Read deny on → asks, Edit-only → runs), so projects dropped the
 deny and lost the control. A hook gates the same reads without touching that static check.
 
-Secret names (basename, case-insensitive): `.env`, `.env.local`, `.env.*.local`,
-`.env.development|production|test|staging`, `*.pem`, `id_rsa*`, `*.p12`. Not secret:
-`.env.example`, `.env.sample`, `.env.template` (and any other `.env.<name>`).
+Secret names (basename, case-insensitive), by mode (8.6, maintainer 2026-11-23: guarding env files got in the way
+of keeping a project's own env up to date more than it protected anything):
+  default             keys only: `*.pem`, `id_rsa*`, `*.p12`;
+  CMK_SECRETS_GUARD=all   keys plus env files: `.env`, `.env.local`, `.env.*.local`,
+                      `.env.development|production|test|staging` (the 7.x–8.5 behaviour);
+  CMK_SECRETS_GUARD=off   nothing (the guard is a no-op).
+Never secret: `.env.example`, `.env.sample`, `.env.template` (and any other `.env.<name>`).
 
 Blocked (exit 2 + reason on stderr):
   Read / Edit / Write   whose `file_path` basename is a secret name;
@@ -30,7 +34,7 @@ Blocked (exit 2 + reason on stderr):
 Allowed commands whatever their arguments: `source` / `.` (loading into a process), `cp` / `ln` /
 `mv` (moving the file whole — an executor copying the env into its worktree), `ls`, `test` / `[` /
 `[[`, `git`, `rm`.
-Opt-out: CMK_SECRETS_GUARD=off in the environment.
+Modes: CMK_SECRETS_GUARD=all guards env files too; CMK_SECRETS_GUARD=off disables the guard.
 Failure policy (7.3): fail OPEN on a lexing error (an unbalanced quote is also a command the shell refuses)
 and on a payload that is not a tool call (not JSON, `tool_input` not an object). Any OTHER exception —
 a bug, a missing `lib/cmdparse.py`, nesting past the parser's depth (a command the shell would run) —
@@ -56,9 +60,8 @@ import sys
 
 sys.dont_write_bytecode = True  # the plugin directory is not ours to litter with __pycache__
 
-SECRET_RE = re.compile(
-    r"^(?:\.env(?:\.local|\..+\.local|\.(?:development|production|test|staging))?|.+\.pem|id_rsa.*|.+\.p12)$"
-)
+KEY_RE = re.compile(r"^(?:.+\.pem|id_rsa.*|.+\.p12)$")
+ENV_RE = re.compile(r"^\.env(?:\.local|\..+\.local|\.(?:development|production|test|staging))?$")
 FAST_PATH = (".env", ".pem", "id_rsa", ".p12")
 EXEMPT = {"source", ".", "cp", "ln", "mv", "ls", "test", "[", "[[", "git", "rm"}
 SCRIPT_OPTS = {"-e", "-c", "-E", "-p", "-r", "--eval", "--print", "--command"}
@@ -70,8 +73,13 @@ APPEND_WRITERS = {"echo", "printf"}
 GLOB_CHARS = "*?["
 
 
+def guards_env():
+    return os.environ.get("CMK_SECRETS_GUARD", "").lower() == "all"
+
+
 def is_secret(path):
-    return bool(SECRET_RE.match(os.path.basename(str(path)).lower()))
+    name = os.path.basename(str(path)).lower()
+    return bool(KEY_RE.match(name)) or (guards_env() and bool(ENV_RE.match(name)))
 
 
 def _script_word(prev):

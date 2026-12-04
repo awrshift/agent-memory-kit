@@ -18,8 +18,8 @@ is still done: a close run only from the project's list skips the repeat audit o
 Scan this session for observations worth keeping. Append each to `.claude/memory/MEMORY.md`
 as a ONE-LINE `[YYYY-MM-DD]`-prefixed entry. Short, scannable, no essays (long rationale
 belongs in a concept article, step 2).
-- **File each line under a TOPIC heading** of the patterns section (engineering, process,
-  infra, the domain…) — create the topic if none fits. Never open a heading named after the
+- **File each line under a TOPIC heading** of the patterns section (clients, process, tools,
+  the domain…) — create the topic if none fits. Never open a heading named after the
   session or the date (`### s66 (2026-09-25)`, `## Session 65 wrap`): the date lives in each
   line's prefix, the session narrative lives in the handoff (step 4). The SessionStart hook
   flags such headings.
@@ -27,24 +27,24 @@ belongs in a concept article, step 2).
   line on the same topic is replaced or merged into one (dates joined `[d1→d2]`) — never stacked.
   (one project's working practice; no count)
 - **Don't capture what the always-loaded layer already says** (`CLAUDE.md`, rules without
-  `paths:`) or a number whose source of truth lives elsewhere (a price table, a config) —
+  `paths:`) or a number whose source of truth lives elsewhere (a price list, a config) —
   point at the source instead of copying the value.
 
 ## Step 2 — Audit & promote (the valuable part)
 Read the date-tagged entries in MEMORY.md. Look for repetition: **did this pattern appear on
 3+ different dates?** Surface 2-4 candidates, be specific: "noticed [date], [date], [date] you
 said X — codify as a rule or a concept article?"
-- User says yes → write `knowledge/concepts/<topic>.md` (facts + rationale; frontmatter per
-  `knowledge/index.md` spec) or `.claude/rules/<name>.md` (mechanical always/never constraint;
-  a rule is promoted on a family's 3rd counted occurrence — `reference/review-loop.md` §2 — or on
-  a user's correction). Update `knowledge/index.md` (one line per concept).
+- User says yes → write `knowledge/concepts/<topic>.md` (facts + rationale; frontmatter as
+  `knowledge/index.md` describes it) or `.claude/rules/<name>.md` (mechanical always/never
+  constraint, promoted once it has repeated on 3 dates or on a user's correction). Update
+  `knowledge/index.md` (one line per concept).
 - Promoted or long-absorbed entries get PRUNED from MEMORY.md — that's how it stays under its
   caps (180 lines / 32 KB / 3000 chars per line).
-- Writing a fact into a second place? `reference/doc-governance.md` — one SSOT per fact, and when
-  a fact changes you grep its restatements in the same pass. A product or architecture decision
-  goes to the ledger instead — `projects/<name>/decisions-log.md`, format in
-  `reference/decisions-log.md`. A plan, a spec, a research finding or a QA record is NOT memory:
-  it belongs in that project's folder, per the map in its `README.md`.
+- Writing a fact into a second place? `reference/doc-governance.md` — one home per fact, and when
+  a fact changes you grep its restatements in the same pass. A decision about a project (a
+  client's choice, a direction taken) goes to the ledger instead — `projects/<name>/decisions-log.md`,
+  format in `reference/decisions-log.md`. A task, a research finding or a client document is NOT
+  memory: it belongs in that project's folder, per the map in its `README.md`.
 
 ## Step 3 — Refresh the MEMORY.md header
 The header (everything above the first `---`) is «current state of work», at most 3 lines,
@@ -61,19 +61,13 @@ When the project has its own `context/handoffs/HANDOFF-TEMPLATE.md`, copy it →
 named. Only when there is none, copy the plugin's `templates/HANDOFF-TEMPLATE.md` and fill its five
 sections (what was done · where things stand · memory updates · next steps · opening note). The
 SessionStart hook injects the newest handoff next time — this file IS the "remember where we left
-off" mechanism. With parallel windows, the handoff carries no windows table — one line pointing at
-the round file that holds each window's state (`reference/window-cycle.md` §7); a hand copy of that
-state at the close is how a written-but-unsent brief once became «working».
+off" mechanism.
 
 ## Also check (30 seconds)
-- **Experiment hygiene:** any `experiments/*-YYYYMMDD/` older than 30 days → ask: still active
-  or close (distill → delete)?
 - **Backlogs:** `projects/*/BACKLOG.md` task statuses reflect today's reality — a `DONE`
   nobody verified is still `IN PROGRESS`.
 - **Project map:** anything you wrote today into a project folder is a row in that project's
   `README.md` map, and the map's `Last verified` is today's date.
-- **Specs vs code:** any spec still `building` after a merge, or any `assumed` spec → run
-  `/memory-kit:code-sync` (it reconciles statuses from repo evidence; this ritual does not).
 - **Caps:** if MEMORY.md is near any cap, do a deeper prune now, not "next time".
 - **Begun while there is room to do it whole:** start the close early enough that all four steps — capture, audit,
   header, handoff — are finished before an automatic compaction would cut into them. This is not a count of the

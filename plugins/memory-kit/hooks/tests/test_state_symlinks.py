@@ -10,7 +10,7 @@ target entry is a symlink, or when the state directory resolves outside the proj
 fresh temp file in the state directory, never a fixed name.
 
 Every case runs the EXACT hook commands from hooks.json (SessionStart parts 1..6 on startup and compact,
-PreCompact auto and manual, SessionEnd, protect-tests on a new test file) and then compares the symlink targets
+PreCompact auto and manual, SessionEnd) and then compares the symlink targets
 byte for byte and by mtime. What this proves: those hooks leave the targets untouched and still exit 0. What it
 cannot see: a symlink swapped in WHILE a hook runs (the append opens with O_NOFOLLOW; the replace re-checks).
 """
@@ -32,9 +32,8 @@ with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json")) as _fh:
 PARTS = [h["command"] for h in _CFG["SessionStart"][0]["hooks"]]
 PRECOMPACT = _CFG["PreCompact"][0]["hooks"][0]["command"]
 SESSION_END = _CFG["SessionEnd"][0]["hooks"][0]["command"]
-PROTECT = [h["command"] for g in _CFG["PreToolUse"] for h in g["hooks"] if "protect-tests.py" in h["command"]][0]
 STATE_NAMES = ("session_count", "session_last", "compact-unsaved", "compact-unsaved-seen", "hook.log",
-               "session-end.log", "sess-1_created_tests", "old-bookkeeping")
+               "session-end.log", "old-bookkeeping")
 
 
 class StateSymlinks(unittest.TestCase):
@@ -92,8 +91,6 @@ class StateSymlinks(unittest.TestCase):
             for cmd in PARTS:
                 sh(cmd, {"session_id": "sess-1", "source": source})
         sh(SESSION_END, {"session_id": "sess-1", "reason": "other"})
-        sh(PROTECT, {"session_id": "sess-1", "tool_name": "Write",
-                     "tool_input": {"file_path": os.path.join(self.repo, "tests", "test_new.py"), "content": "x"}})
 
     def victim_files(self, directory):
         """The names the hooks write, as files in `directory` with known text (the marker in its valid format)."""
@@ -138,7 +135,7 @@ class StateSymlinks(unittest.TestCase):
         self.adopt()
         self.run_all_hooks()
         state = os.path.join(self.repo, ".claude", "state")
-        for name in ("session_count", "session_last", "hook.log", "session-end.log", "sess-1_created_tests"):
+        for name in ("session_count", "session_last", "hook.log", "session-end.log"):
             self.assertTrue(os.path.isfile(os.path.join(state, name)), name)
         self.assertFalse([n for n in os.listdir(state) if n.startswith(".") and n != ".gitkeep"])
 

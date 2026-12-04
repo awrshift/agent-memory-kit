@@ -59,7 +59,7 @@ Print the plan and ask for approval. Wait for an explicit yes or edits. No write
 ## Step 4 — execute the approved moves, atomically
 
 - **move (create):** write `knowledge/concepts/<slug>.md` with frontmatter matching
-  `knowledge/index.md`'s spec, then add its one-line entry to that index in the same pass.
+  the format in `knowledge/index.md`, then add its one-line entry to that index in the same pass.
 - **move (merge):** put the fact INTO the body of the article's topic section, with a short date tag
   (`[since YYYY-MM-DD]`); the line it replaces is deleted — no `## History` section, the past lives in git.
   Never append a dated «From MEMORY.md» block at the end — appended blocks turn an article into a log nobody can

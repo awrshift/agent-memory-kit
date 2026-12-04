@@ -1,6 +1,6 @@
 ---
 created: 2026-07-17
-last-reviewed: 2026-07-17
+last-reviewed: 2026-12-04
 ---
 
 # Decisions log — a lean grep-by-id ledger
@@ -16,14 +16,14 @@ keeps its ledger elsewhere, leave it there and repoint the row in `projects/<nam
 - **An index table** of every decision: `id | one-line summary | deep home | date`.
 - **Full entries** for the current phase only, each ≤ ~4 lines: the decision + a one-phrase
   why + a pointer to the deep home.
-- **What earns an entry:** a product or architecture decision. Reviews, doc scaffolds, process
-  tweaks → the session handoff instead.
+- **What earns an entry:** a decision about the project's direction, scope, terms or structure.
+  Status updates, doc scaffolds, process tweaks → the session handoff instead.
 
 ## Deep homes (never duplicate into the ledger)
 
 | Content | Home |
 |---|---|
-| why + alternatives of an architectural decision | the spec that carries it, `projects/<name>/plans/` |
+| why + alternatives of a decision | the project's own document that carries it — `research/` or wherever the project's `README.md` map points |
 | a settled multi-session lesson | `knowledge/concepts/` |
 | raw session detail | `context/handoffs/` |
 

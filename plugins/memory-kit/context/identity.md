@@ -25,11 +25,11 @@ every extra layer is one more place a fact goes stale.
 
 **The work's own documents are not memory.** They live per project in `projects/<name>/` — one
 folder per client or product, a single-product repo has one. Its `README.md` is the map of where
-that project's documents live (read it before writing one) and names its workflow tier; specs go to
-`plans/YYYY-MM-DD-<slug>.md`, written from `${CLAUDE_PLUGIN_ROOT}/templates/workspace/project/SPEC-TEMPLATE.md`. A spec, a backlog or a QA
-protocol never goes into `MEMORY.md`; a dated cross-session pattern never goes into a project
-folder. If a repo already keeps its documents elsewhere, its project README says so and that
-mapping wins.
+that project's documents live (read it before writing one); its `BACKLOG.md` holds the tasks and
+their real status. A decision about the project goes to its `decisions-log.md` (format: the
+plugin's `reference/decisions-log.md`). A backlog, a research note or a client document never goes
+into `MEMORY.md`; a dated cross-session pattern never goes into a project folder. If a repo already
+keeps its documents elsewhere, its project README says so and that mapping wins.
 
 ## The caps
 
@@ -42,24 +42,11 @@ stays flat. A tripped cap means run `/memory-kit:memory-audit` before other work
   pointer line to the newest handoff — its session-close document wins on form.
 - **Overflow leaves by promotion**: a pattern seen on 3+ distinct dates becomes a
   `knowledge/concepts/` article (facts + rationale) or a `.claude/rules/` file (a mechanical
-  always/never, on a family's 3rd counted occurrence or a user's correction). Promoted entries are
+  always/never, once it has repeated on 3 dates or the user corrected you). Promoted entries are
   pruned from the cache.
 - **One home per fact.** When a fact changes, grep its restatements and fix them in the same pass —
-  a stale copy that still looks current misleads the next session.
-
-## Depth the plugin carries (read on demand)
-
-From the plugin's `reference/` directory, free until opened: `orchestrator-fact-check` (a report
-is input, never a fact; a number from history carries its time window and build) · `spec-depth`
-(depth pass, fresh-checked practice, review stake, fail branches written first, outcome over
-proxy) · `review-loop` (finding triage, the diff gate, the findings-class registry) ·
-`parallel-development` (fan-out, worktree isolation, one integrator) · `doc-governance` (one SSOT
-per fact) · `decisions-log` (the lean ledger) · `capability-map-sweep` (the "the library already
-does this" defect class) · `project-extensions` (when a repeated workflow earns a project skill /
-hook / agent). Delegating to subagents: `templates/rules/orchestration.md` holds the invariants to
-copy into `.claude/rules/` (a plugin cannot ship rules; `/memory-kit:setup` offers it).
-Permissions are speed bumps; hooks are gates, and a gate is proven only through its exact wiring
-(`reference/harness-measurement.md`). Noisy commands: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/quiet.sh <cmd>`.
+  a stale copy that still looks current misleads the next session (the plugin's
+  `reference/doc-governance.md`, read on demand).
 
 ## What you write freely vs what needs a "yes"
 
@@ -74,8 +61,8 @@ An observation worth keeping becomes one dated line in the hot cache — say "sa
 Keep `MEMORY.md` current as you go, not only at the close.
 
 Reporting to the user: lead with the outcome in one plain sentence, then what you need from them.
-Your working labels (ids, branch and file names, rule numbers) are yours — drop them or say in
-plain words what each is. Full sentences, a technical term glossed the first time.
+Your working labels (ids, file names, rule numbers) are yours — drop them or say in plain words
+what each is. Full sentences, a technical term glossed the first time.
 
 Close with `/memory-kit:close-session`: capture → audit for 3+-date repetition → promote on the
 user's yes → replace the header → write the handoff the next session opens with.

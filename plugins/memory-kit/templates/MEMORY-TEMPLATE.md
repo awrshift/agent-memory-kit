@@ -16,8 +16,8 @@ captures and writes. Injected in full at every session start.
 - [2026-04-24] user prefers plain prose for status updates, not dense tables
 A pattern reinforced on 3+ distinct dates is surfaced at /memory-kit:close-session as a
 promotion candidate (knowledge/concepts/ article or .claude/rules/ constraint) and pruned here.
-Not for this file: session narratives (handoffs), rationale essays (concepts), specs/backlogs/QA
-(projects/<name>/), experiment notes (experiments/). Caps and the rest of the discipline are
+Not for this file: session narratives (handoffs), rationale essays (concepts), backlogs, research
+and client documents (projects/<name>/). Caps and the rest of the discipline are
 injected with the working agreement every session — they don't need to live here. -->
 
 (empty — start talking; agent will begin capturing)

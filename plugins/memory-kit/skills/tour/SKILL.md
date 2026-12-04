@@ -1,5 +1,6 @@
 ---
 name: tour
+disable-model-invocation: true
 description: Interactive walkthrough of the Memory Kit system using the user's actual project files. Use when the user says "/memory-kit:tour", "give me a tour", "покажи как это работает", or right after /memory-kit:setup.
 allowed-tools: Read, Glob, Grep
 model: sonnet
@@ -15,13 +16,13 @@ You are giving the user a guided tour of their Claude Memory Kit. Use their actu
 Run `/context` or point at the session's opening block. Say: "The rules I work by ship with the plugin and are injected at every session start — there's nothing for you to maintain. Your own project rules, if you ever want any, live in `.claude/rules/`."
 
 ### Stop 2 — Session entry (handoff + backlog)
-Open the newest `context/handoffs/*.md` (or the template if none yet) and, if multi-project mode, `projects/<active>/BACKLOG.md`. Say: "This is the note the previous session left for me — the handoff. The start-hook injects the newest one automatically, so I open every session already knowing where we left off."
+Open the newest `context/handoffs/*.md` (or the template if none yet) and, if there is a project, `projects/<active>/BACKLOG.md`. Say: "This is the note the previous session left for me — the handoff. The start-hook injects the newest one automatically, so I open every session already knowing where we left off."
 
 ### Stop 3 — Hot path (MEMORY.md)
 Open `.claude/memory/MEMORY.md`. Say: "This is my hot cache. Date-tagged one-liners of patterns from recent sessions; the header on top is the current state of work, replaced at every close. A hook watches three size caps so this file physically can't silently bloat."
 
 ### Stop 4 — Rules (.claude/rules/)
-List any `.claude/rules/*.md` files. If folder is empty (only `_example.md.disabled`), say: "This is where hard project rules live. 'Don't use X', 'always check Y'. A rule loads every session, or — when it carries a `paths:` glob — only once a matching file is read. Empty for now — they'll appear when you start dictating rules and I propose them on `/memory-kit:close-session`."
+List any `.claude/rules/*.md` files. If the folder is empty or missing, say: "This is where hard project rules live. 'Don't use X', 'always check Y'. A rule loads every session, or — when it carries a `paths:` glob — only once a matching file is read. Empty for now — they'll appear when you start dictating rules and I propose them on `/memory-kit:close-session`."
 
 ### Stop 5 — Knowledge concepts
 List `knowledge/concepts/*.md`. Say: "Deep memory with facts. 'What's our typography scale', 'what we know about SEO for AI'. Reference articles. Empty now — I write them during `/memory-kit:close-session` when a pattern has repeated on three-plus dates and you say yes."
@@ -30,13 +31,13 @@ List `knowledge/concepts/*.md`. Say: "Deep memory with facts. 'What's our typogr
 Show `context/handoffs/`. Say: "One note per closed session; the newest one opens the next session. An old note nothing points at is deleted — git keeps the past, so 'what did we do last Tuesday?' still has an answer."
 
 ### Stop 7 — Projects
-List `projects/*/` and open one `README.md`. Say: "Each client or product gets a folder, and its README is the map — where this project's tasks, specs, research, decisions and QA live. Memory is shared across all of them; paperwork is per project. Say 'we're working on <name>' and I switch to that one."
+List `projects/*/` and open one `README.md`. Say: "Each client or product gets a folder, and its README is the map — where this project's tasks, research, decisions and client materials live. Memory is shared across all of them; paperwork is per project. Say 'we're working on <name>' and I switch to that one."
 
 ### Stop 8 — Hooks
-Don't deep-dive — the hooks ship inside the plugin, there is nothing in this repo to maintain. Say: "The hooks in the plugin's `hooks/hooks.json` run silently: one injects your memory and the working rules at every session start, one holds a manual compaction until state is saved, one asks before an existing test gets edited, guards stop destructive git commands, catch a zsh command that would split a variable into words differently than bash, and keep secret files like `.env` out of the conversation, and one logs the close."
+Don't deep-dive — the hooks ship inside the plugin, there is nothing in this repo to maintain. Say: "The hooks in the plugin's `hooks/hooks.json` run silently: one injects your memory and the working rules at every session start, one holds a manual compaction until memory is saved, one keeps private key files out of the conversation (env files too, if you switch that on), and one logs the close."
 
 ### Stop 9 — Operators
-List what this plugin adds — one operator per folder in the plugin's `skills/`: `/memory-kit:close-session`, `/memory-kit:tour`, `/memory-kit:setup`, `/memory-kit:memory-audit`, `/memory-kit:system-audit`, `/memory-kit:code-sync`, `/memory-kit:document`, `/memory-kit:session-review`, `/memory-kit:second-opinion`, `/memory-kit:qa-sweep`. Say: "`/memory-kit:close-session` is the one that matters — the end-of-session ritual where I audit what happened, propose what's worth remembering forever, and leave the handoff note for next time. `memory-audit` is the surgery when the cache outgrows its caps; `system-audit` is the periodic look at whether this whole system still earns its place. `code-sync` reconciles specs with the code after a merge and `document` writes a PR body or changelog from the diff; `session-review`, `second-opinion` and `qa-sweep` are for when you build with subagents — you don't need any of these to start."
+List what this plugin adds — one operator per folder in the plugin's `skills/`: `/memory-kit:close-session`, `/memory-kit:tour`, `/memory-kit:setup`, `/memory-kit:memory-audit`. Say: "`/memory-kit:close-session` is the one that matters — the end-of-session ritual where I audit what happened, propose what's worth remembering forever, and leave the handoff note for next time. `memory-audit` is the surgery when the cache outgrows its caps; `setup` is what put these files here, and you're in the tour now."
 
 ## Closing
 

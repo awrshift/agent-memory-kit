@@ -6,21 +6,18 @@
 ## Statuses
 
 `TODO` queued · `IN PROGRESS` active · `BLOCKED` waiting on something named · `DONE` finished
-and verified. A `DONE` nobody verified is `IN PROGRESS` — the delivery-reality lens will find it.
+and verified. A `DONE` nobody verified is `IN PROGRESS`.
 
 ## Active
 
 ### T-001: <one line, imperative>
 **Status:** TODO · **Priority:** P0 | P1 | P2 · **Opened:** YYYY-MM-DD
-**Tier:** <override, else project default> — optional; the default lives in this project's `README.md`
-**Spec:** `plans/YYYY-MM-DD-<slug>.md` — required. Either a path, or "none — too small for a
-spec", and then the Acceptance list below IS this task's AC set.
 
-What and why, 1-3 sentences. Not how — how lives in the spec.
+What and why, 1-3 sentences.
 
-**Acceptance:**
+**Done when:**
 - [ ] checkable statement, not "works"
-- [ ] the gate that proves it (command / walked path / query)
+- [ ] how it is checked (the file delivered, the reply received, the number confirmed)
 
 **Blocked by:** `<the named thing>` — only on `BLOCKED`, and it names who unblocks it.
 
@@ -31,7 +28,7 @@ What and why, 1-3 sentences. Not how — how lives in the spec.
 > Moved here on completion, `[YYYY-MM-DD]`-prefixed, newest first. Keep one line each — the
 > detail is already in the handoff of the session that closed it.
 
-- [YYYY-MM-DD] T-000 — <one line> · verified by `<gate>`
+- [YYYY-MM-DD] T-000 — <one line> · verified by `<how>`
 
 ## Dropped
 

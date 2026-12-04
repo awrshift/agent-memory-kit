@@ -1,6 +1,7 @@
 ---
 name: setup
-description: Adopt the Memory Kit in THIS repository — scaffold the memory layers, decide how the kit coexists with Claude Code's native auto memory, and install safe permission rails (`/memory-kit:setup rails` re-runs only the rails step on an adopted repo; `/memory-kit:setup adopt` after an upgrade sorts the kit's practices into take / adapt / skip). Use when the user says "/memory-kit:setup", "/memory-kit:setup rails", "/memory-kit:setup adopt", "set up the memory kit", "adopt the kit here", "настрой кит", or when a session starts in a repo where the kit plugin is installed but no .claude/memory/MEMORY.md exists.
+disable-model-invocation: true
+description: Adopt the Memory Kit in THIS repository — scaffold the memory layers and the project folders, decide how the kit coexists with Claude Code's native auto memory, and decide whether secret files stay out of the conversation (`/memory-kit:setup adopt` after an install or upgrade sorts the kit's practices into take / adapt / skip). Use when the user says "/memory-kit:setup", "/memory-kit:setup adopt", "set up the memory kit", "adopt the kit here", "настрой кит", or when a session starts in a repo where the kit plugin is installed but no .claude/memory/MEMORY.md exists.
 allowed-tools: Read, Glob, Grep
 ---
 
@@ -18,10 +19,10 @@ open. Never invent a preference on the user's behalf and never present a skipped
 
 Report in two lines what already exists: `.claude/memory/MEMORY.md`, `context/handoffs/`,
 `knowledge/`, `projects/`, an existing documentation home (`docs/`, `doc/`, `documentation/`),
-`.claude/settings.json`, `.gitignore`, and whether this repo already holds work of its own —
-code, or documents other than a bare README (a real project) — or is effectively empty (a fresh
-memory workspace). Being a git repo decides nothing; content does. Everything after this is a proposal the user
-confirms once, not a sequence of prompts.
+`.claude/settings.json`, `.gitignore`, env or key files at the root, and whether this repo already
+holds work of its own — documents other than a bare README, or code (a real project) — or is
+effectively empty (a fresh memory workspace). Content decides, not the folder names. Everything
+after this is a proposal the user confirms once, not a sequence of prompts.
 
 ## Step 1 — the shared memory layers
 
@@ -36,14 +37,16 @@ from `${CLAUDE_PLUGIN_ROOT}/templates/`:
 | `knowledge/concepts/.gitkeep` | — | where promoted patterns land |
 | `.claude/state/.gitkeep` | — | hook bookkeeping (gitignored) |
 
+`.claude/rules/` is the fourth layer; it starts empty. A rule is written only when a pattern is
+promoted on the user's yes, from `${CLAUDE_PLUGIN_ROOT}/templates/rule-template.md`.
+
 ## Step 1b — the project layer (`projects/<name>/`)
 
-The four layers above hold MEMORY. The work's own documents — tasks, specs, research, decisions,
-QA — belong to a PROJECT, and the kit is multi-project by design: one folder per client or
-product, so that a decision ledger, a findings registry and a QA protocol each count and describe
-exactly ONE thing. **This applies to a single-product code repository too** — it simply has one
-project folder, named after the product. Without it, specs, backlogs and research have no home and
-scatter into the repo root.
+The layers above hold MEMORY. The work's own documents — tasks, research, decisions, client
+materials — belong to a PROJECT, and the kit is multi-project by design: one folder per client or
+product, so that a backlog and a decision ledger each describe exactly ONE thing. **This applies to
+a repository with a single client or product too** — it simply has one project folder, named after
+it. Without it, backlogs and notes have no home and scatter into the repo root.
 
 Ask for the name(s), then create per project — nothing more:
 
@@ -52,26 +55,24 @@ Ask for the name(s), then create per project — nothing more:
 | `projects/<name>/README.md` | `templates/workspace/project/README-TEMPLATE.md` | what it is + **the map of where its documents live** |
 | `projects/<name>/BACKLOG.md` | `templates/workspace/project/BACKLOG-TEMPLATE.md` | tasks and their real status |
 
-The rest of the project layer — `plans/`, `research/`, `decisions-log.md`, `review-findings.md`,
-`qa/`, `materials/` — is **created on first use by whoever produces the artifact**, never
-scaffolded upfront. An empty folder is not a layer; it is a promise nobody kept. `plans/` appears
-with the first spec, written from `templates/workspace/project/SPEC-TEMPLATE.md`; an `executor`
-told to build past a missing decision may add one `plans/<date>-<slug>-assumed.md` from
-`ASSUMED-SPEC-TEMPLATE.md`, and nothing else in that folder is an agent's to create.
+The rest of the project layer — `research/`, `decisions-log.md`, `materials/` — is **created on
+first use by whoever produces the document**, never scaffolded upfront. An empty folder is not a
+layer; it is a promise nobody kept.
 
 **If the repository already has a documentation home**, do NOT move anything and do NOT propose a
 migration. Fill the README's map table with the paths it already uses, written from the repo root
-with a leading `/` so they can't be misread as project-relative. That table is the SSOT for "where
-does a plan go" — the defaults are a default, not a law, and a repo's own layout outranks them.
+with a leading `/` so they can't be misread as project-relative. That table is the single home for
+"where does a document go" — the defaults are a default, not a law, and a repo's own layout
+outranks them.
 
 The test for "already has one" is **committed content, not a folder**: a `docs/` (or `doc/`,
-`documentation/`) holding at least one markdown file that git tracks and that a human wrote. An
+`documentation/`) holding at least one markdown file that a human wrote and the repo keeps. An
 empty directory, or one holding only scaffolding you cannot attribute to anyone, does not count —
-use the defaults. When the call is genuinely close, ASK; it decides where every future plan gets
-looked for, and it is cheap to ask once and expensive to split a repo's documents across two homes.
+use the defaults. When the call is genuinely close, ASK; it decides where every future document
+gets looked for, and it is cheap to ask once and expensive to split a repo's documents across two
+homes.
 
-Brand-new empty workspace, first time with the kit? Also offer the `experiments/` sandbox from
-`templates/workspace/`, and — **only when there is exactly one project** —
+Brand-new empty workspace, first time with the kit, and **exactly one project**? Offer
 `templates/workspace/ONBOARDING-BACKLOG.md` as its backlog: five guided tasks for day one. With
 two or more real projects on day one, skip it (a tutorial mixed into a client's backlog is noise,
 and a third fake project to hold it is worse) and offer `/memory-kit:tour` instead.
@@ -83,7 +84,7 @@ session, written by Claude without asking). Running it alongside the kit means t
 two truths. Put the choice to the user in one question:
 
 - **Kit owns memory (default).** Write `"autoMemoryEnabled": false` into `.claude/settings.json`
-  (for CI or a headless run, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` does the same). You get dated
+  (for a headless run, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` does the same). You get dated
   entries, human-confirmed promotion, handoffs, and one file the user can read.
 - **Both, side by side.** Leave auto memory on. It keeps writing its own index under
   `~/.claude/projects/<project>/memory/` (machine-local, outside the repo); the kit keeps the
@@ -97,70 +98,23 @@ would rewrite the kit's `MEMORY.md` in its own index format, overwriting the dat
 
 Whichever is chosen, say plainly which system now owns the file.
 
-## Step 3 — permission rails (v2)
+## Step 3 — secret files (offer only when the repo has them)
 
-**`/memory-kit:setup rails`** (the argument `rails`, e.g. from the SessionStart «Rails:» line) runs
-THIS step alone on an already adopted repo: skip Steps 0–2 and 4–6, build the proposal below, show
-the diff of `.claude/settings.json`, merge on a yes and write `.claude/state/rails-v2`; on a no,
-write `.claude/state/rails-declined`. Either file silences the nudge. A full setup writes the same
-marker after this step. Headless: write nothing, report the proposal.
+The kit's secrets guard hook already keeps private key files (`*.pem`, `id_rsa*`, `*.p12`) out of
+the conversation: a read, an edit or a shell command that names one is refused. Env files are
+NOT guarded by default.
 
-The plugin cannot ship permissions (Claude Code only honours `agent` and `subagentStatusLine`
-from a plugin's `settings.json`; last verified 2026-09-26) — the destructive git operations are already guarded by the
-kit's git-guard hook (force push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`,
-`restore .`, `push --mirror`; opt-out `CMK_GIT_GUARD=off`). The rails cover the rest. Build the
-proposal from what is actually in this repo:
+If Step 0 found env files at the root (`.env`, `.env.local`, `.env.*.local`, `.env.development`,
+`.env.production`, `.env.test`, `.env.staging`), offer ONE choice: guard them too, by writing
+`"env": { "CMK_SECRETS_GUARD": "all" }` into `.claude/settings.json` (merged, diff shown first).
+Then Claude no longer reads or edits those files; a process can still load them. Say the cost
+plainly: the agent can no longer update that file for the user. `.env.example`, `.env.sample` and
+`.env.template` are never guarded — they are meant to be read. `CMK_SECRETS_GUARD=off` turns the
+guard off entirely; never suggest it unasked.
 
-1. **Env files that exist.** List the repo root: `.env`, `.env.local`, `.env.*.local`,
-   `.env.development`, `.env.production`, `.env.test`, `*.pem`. For each one PRESENT, a
-   `Read(./<name>)` and an `Edit(./<name>)` deny. Never `.env.example` / `.env.sample` — those
-   are meant to be read.
-2. **Ask before acting outside the repo:**
-
-```json
-{
-  "permissions": {
-    "deny": ["Read(./.env)", "Edit(./.env)"],
-    "ask": [
-      "Bash(gh pr create *)", "Bash(gh pr merge *)", "Bash(gh pr comment *)",
-      "Bash(gh pr edit *)", "Bash(gh pr close *)", "Bash(gh pr review *)",
-      "Bash(gh api -X *)", "Bash(gh api * -X *)", "Bash(gh api --method *)", "Bash(gh api * --method *)",
-      "Bash(docker * down *)", "Bash(docker * down)", "Bash(docker rm *)", "Bash(docker * rm *)",
-      "Bash(docker stop *)", "Bash(docker * stop *)", "Bash(docker kill *)", "Bash(docker * kill *)",
-      "Bash(docker * prune*)"
-    ]
-  }
-}
-```
-
-   (the `deny` pair shown is for a repo whose root holds `.env`; one pair per file found.)
-3. **Drop the v1 prefix denies** `Bash(git push --force:*)` / `Bash(git push -f:*)` if present:
-   a prefix cannot express «this flag anywhere», and the hook covers them. Say so in the diff.
-
-State the rules out loud while you do it:
-
-1. **A permission entry is a speed bump for the agent, never a guard on a script.** Anything that
-   must not happen belongs inside the script or a hook. And **no broad allow** for git, gh,
-   docker, curl or an interpreter (`Bash(git *)`, `Bash(node *)`, `Bash(python3 *)`, `Bash(*)`):
-   in auto mode NARROW allow rules resolve BEFORE the classifier (Claude Code docs,
-   auto-mode-config; last verified 2026-09-26), so a broad one lets a destructive argument through
-   unseen — force pushes, hard resets, `node -e` — while it reads as safety.
-   A narrow allow names the EXACT script — `Bash(node scripts/foo.mjs *)`, never
-   `Bash(node scripts/*)` / `Bash(python3 scripts/*)`: a path wildcard lets the agent write a new
-   file into that folder and run it before the classifier sees it. The same for a runner whose
-   subcommand executes arbitrary code: not `Bash(npx wp-env run *)`, only `Bash(npx wp-env run cli wp *)`.
-   Point out broad allows already there; never remove the user's rules without a yes.
-2. **An env file that a stand or script needs is loaded INTO a process, never read by the agent.**
-   Preferred: a project launch script that loads it itself (`scripts/stand.sh`:
-   `set -a; . ./.env; set +a; exec node …`) plus ONE narrow allow `Bash(bash scripts/stand.sh *)` —
-   a narrow allow resolves before the classifier AND before Claude Code's built-in static check,
-   which blocks an inline `set -a` whatever the settings say (last verified 2026-09-26). Fallback only: one `autoMode.allow`
-   sentence naming the file and the purpose.
-3. **Env backups live outside the repo** (a `.env.bak` at the root is one more file to deny).
-4. **Before adding `ask` rules, list the scripts that call `claude -p`** with gh or docker:
-   headless mode turns an `ask` into a deny, so those scripts would start failing.
-
-How to prove the rails afterwards: `${CLAUDE_PLUGIN_ROOT}/reference/harness-measurement.md` (M1).
+Prefer this to a `Read(./.env)` deny rule in permissions: a Read deny on env files can make Claude
+Code ask on harmless shell commands in some repos. No env files at the root → skip this step and
+say so in one line. Headless: write nothing, report the proposal.
 
 ## Step 4 — .gitignore
 
@@ -174,33 +128,11 @@ context/handoffs/*.md         # session notes; keep the template
 !context/handoffs/HANDOFF-TEMPLATE.md
 ```
 
-For a **team** repository — more than one human committing, or a shared remote anyone on the
+For a **team** repository — more than one person committing, or a shared remote anyone on the
 team can push to — ask instead: shared memory (commit both) is often the point. Solo or private:
-the defaults above.
+the defaults above. No git in this folder → skip the step.
 
-## Step 5 — the optional layers (offer, install nothing by default)
-
-The plugin also carries a builder's toolkit. None of it costs context until invoked, so it is
-already available — the only thing that needs a decision is the always-loaded rule:
-
-- **Building with subagents?** Offer to copy `${CLAUDE_PLUGIN_ROOT}/templates/rules/orchestration.md`
-  into `.claude/rules/`. Nine invariants, always loaded — that one file is the entire cost.
-  The agents (`executor`, `recon`, `idea-validator`) and `/memory-kit:session-review` +
-  `/memory-kit:second-opinion` work without it; the rule is what makes the discipline binding.
-  Then offer the role templates in `${CLAUDE_PLUGIN_ROOT}/templates/agents/` (`code-reviewer`, `prebuild-reader`,
-  `tool-builder`, `web-recon`, `labeler`): copy into `.claude/agents/` only the roles the project will use, each after
-  a yes, and fill their `<placeholders>`. Two workspace templates go with them, copied when first needed:
-  `templates/workspace/WINDOW-BRIEF-TEMPLATE.md` (a brief for a parallel window) and
-  `templates/workspace/project/ACCEPTANCE-TEMPLATE.md` (the record of accepting a built block).
-- **Shipping a product with a UI?** `/memory-kit:qa-sweep` needs a protocol first: copy
-  `${CLAUDE_PLUGIN_ROOT}/reference/qa-PROTOCOL-TEMPLATE.md` → `projects/<name>/qa/README.md`,
-  fill every `<placeholder>`, and merge `reference/qa-mcp.json.example` into the project
-  `.mcp.json`. Do this only when the user asks for QA — never as part of a default setup.
-- **Adding your own skills, hooks or agents to this repo?** `${CLAUDE_PLUGIN_ROOT}/reference/project-extensions.md`
-  is the decision table for which shape a repeated workflow takes and what it costs when idle.
-- Depth for the rest lives in `${CLAUDE_PLUGIN_ROOT}/reference/` and is read on demand.
-
-## Step 5b — sort the kit's practices (`setup adopt`)
+## Step 5 — sort the kit's practices (`setup adopt`)
 
 **`/memory-kit:setup adopt`** (the argument `adopt`, after an install or an upgrade) runs THIS step alone: skip every
 other step. Walk `${CLAUDE_PLUGIN_ROOT}/reference/adoption.md` row by row, test each row's condition on this
@@ -234,8 +166,8 @@ CLAUDE_PLUGIN_ROOT="$(dirname "$(dirname "$HOOK")")" python3 "$HOOK" <<< '{"sour
 
 ## What NOT to do
 
-- Don't scaffold silently, and don't create the project subfolders (`plans/`, `research/`,
-  `qa/`, …) upfront — they appear when something is actually written into them.
+- Don't scaffold silently, and don't create the project subfolders (`research/`, `materials/`,
+  …) upfront — they appear when something is actually written into them.
 - Don't move a repository's existing `docs/` into `projects/`. Map it, never migrate it.
 - Don't overwrite an existing `MEMORY.md`, `settings.json` or `.gitignore` — merge, and show
   the diff before writing.
