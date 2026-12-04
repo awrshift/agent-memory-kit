@@ -29,12 +29,10 @@ ROOT = Path(__file__).resolve().parent.parent
 fail: list[str] = []
 warn: list[str] = []
 
-# Check 7 — the hot-path budget. A skill body and an agent body are loaded whole the moment they
-# are invoked, so their size is a context bill, not a file size. Ceilings from
-# docs/plans/2026-09-17-v7-dev-lifecycle.md § Value sources.
+# Check 7 — the hot-path budget. A skill body is loaded whole the moment it is invoked, so its
+# size is a context bill, not a file size.
 BUDGETS = (
     ("plugins/*/skills/*/SKILL.md", 24_000),
-    ("plugins/*/agents/*.md", 8_000),
 )
 WARN_AT = 0.9  # a file at 90 % of its ceiling is the last moment to split it, not the first
 

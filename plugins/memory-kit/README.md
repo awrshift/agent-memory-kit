@@ -31,7 +31,7 @@ claude plugin update memory-kit@memory-kit
   request (on a context-limit recovery) or skip the compaction.
 - **PreToolUse(Read|Edit|Write|Bash) — `guard-secrets.py`** — blocks reading or writing `*.pem`, `id_rsa*`, `*.p12` —
   by the file tools or by a shell command, inline script or redirection; `source` / `.`, `cp`/`ln`/`mv`, `ls`, `test`,
-  `git`, `rm` pass. Env files (`.env`, `.env.local`, `.env.*.local`, `.env.production` and development/test/staging)
+  `git`, `rm` pass. Env files (`.env`, `.env.local`, `.env.*.local`, `.env.production` and the other `.env.*` variants)
   are guarded only with `CMK_SECRETS_GUARD=all` (then one literal `echo`/`printf` appending a line passes, and
   `.env.example` is never secret); `CMK_SECRETS_GUARD=off` turns the guard off.
 - **SessionEnd — `session-end.sh`** — appends one timestamp line to `.claude/state/session-end.log` (Claude Code gives

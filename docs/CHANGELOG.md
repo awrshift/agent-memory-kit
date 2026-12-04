@@ -12,9 +12,9 @@ memory-kit@memory-kit`.
 - **Kept:** the four memory layers (hot cache, session handoffs, knowledge base, rules), per-project folders,
   the SessionStart / PreCompact / SessionEnd hooks, the secrets guard, and the skills `close-session`,
   `memory-audit`, `setup` and `tour`.
-- **Removed:** every other skill and the plugin's agents; the git, test-file and zsh guards and the permission rails;
-  the `scripts/` folder; the templates and reference files that served them. Files that `/memory-kit:setup` copied
-  into your repository earlier stay yours and keep working as plain files; nothing is deleted from your repository.
+- **Removed:** every other skill, hook, template and reference file, the plugin's agents and the `scripts/`
+  folder. Files that `/memory-kit:setup` copied into your repository earlier stay yours and keep working as plain
+  files; nothing is deleted from your repository.
 - **Secrets guard:** default guards key files only (`*.pem`, `id_rsa*`, `*.p12`); `CMK_SECRETS_GUARD=all` adds env
   files, `CMK_SECRETS_GUARD=off` turns it off.
 
